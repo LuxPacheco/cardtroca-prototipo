@@ -150,6 +150,39 @@ export function HeroMarca() {
   );
 }
 
+export function HeroMarcaVitrine() {
+  const [items, setItems] = useState<ListingWithCard[] | null>(null);
+  useEffect(() => {
+    getFeatured().then((r) => setItems(r.slice(0, 6)));
+  }, []);
+  return (
+    <section className="bg-[#0B3B36] text-white">
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+        <h1 className="max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">Ache a carta certa, perto de você.</h1>
+        <div className="mt-8 max-w-3xl"><SearchBox large onDark /></div>
+        <p className="mt-4 text-sm text-white/75">
+          Mais buscadas:{" "}
+          {quick.map((t, i) => (
+            <span key={t}>
+              <Link href={q(t)} className="font-medium text-white underline underline-offset-4 hover:text-white/80">{t}</Link>
+              {i < quick.length - 1 && ", "}
+            </span>
+          ))}
+        </p>
+        <div className="mt-10 flex items-end justify-between border-b border-white/20 pb-3">
+          <h2 className="text-lg font-bold">Destaques da semana</h2>
+          <Link href="/marketplace/busca" className="text-sm font-semibold text-white/85 hover:text-white">Ver todos</Link>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+          {items === null
+            ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-lg bg-white/10" />)
+            : items.map((l, i) => <ListingCard key={l.id} listing={l} index={i} flat />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function QuietRails() {
   return (
     <>
