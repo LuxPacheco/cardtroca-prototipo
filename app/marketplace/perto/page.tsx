@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { Map as MapIcon, Repeat, ShieldCheck, Star } from "lucide-react";
 import { NearbyMap } from "@/components/market/NearbyMap";
 import { searchListings } from "@/lib/market/api";
-import { brl, km } from "@/lib/market/format";
+import { brl, km, profileHref } from "@/lib/market/format";
 import type { ListingWithCard, OrderBy } from "@/lib/market/types";
 
 const distances = [5, 25, 50, 100] as const;
@@ -84,7 +84,7 @@ export default function NearbyPage() {
               onMouseLeave={() => setSel(null)}
               className={`rounded-2xl border bg-ds-surface p-4 transition-all ${sel === g.seller.id ? "border-accent shadow-elevation-3" : "border-ds-border"}`}
             >
-              <header className="flex flex-wrap items-center justify-between gap-2">
+              <Link href={profileHref(g.seller.id)} aria-label={`Ver perfil de ${g.seller.name}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl transition-colors hover:text-primary">
                 <div>
                   <p className="flex items-center gap-1.5 font-semibold">{g.seller.name}{g.seller.verified && <ShieldCheck className="h-4 w-4 text-primary" aria-label="Verificado" />}</p>
                   <p className="mt-0.5 flex items-center gap-3 text-xs text-ds-text-secondary">
@@ -93,7 +93,7 @@ export default function NearbyPage() {
                   </p>
                 </div>
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{km(g.km)}</span>
-              </header>
+              </Link>
               <ul className="mt-3 divide-y divide-ds-border text-sm">
                 {g.items.slice(0, 4).map((l) => (
                   <li key={l.id}>

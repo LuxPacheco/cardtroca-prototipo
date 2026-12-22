@@ -4,6 +4,7 @@ import type {
   CollectionEntry,
   ListingWithCard,
   MarketCard,
+  MarketSeller,
   OrderBy,
   Quote,
   SearchParams,
@@ -117,6 +118,12 @@ export async function getCard(id: string): Promise<{ card: MarketCard; offers: L
   const card = cardById(id);
   if (!card) return delay(null);
   return delay({ card, offers: hydrate().filter((l) => l.cardId === id).sort((a, b) => a.price - b.price) });
+}
+
+export async function getSeller(id: string): Promise<{ seller: MarketSeller; items: ListingWithCard[] } | null> {
+  const seller = sellers.find((s) => s.id === id);
+  if (!seller) return delay(null);
+  return delay({ seller, items: hydrate().filter((l) => l.sellerId === id).sort((a, b) => b.price - a.price) });
 }
 
 export async function getListings(ids: string[]): Promise<ListingWithCard[]> {
