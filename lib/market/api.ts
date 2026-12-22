@@ -1,3 +1,4 @@
+import type { SignupData } from "./signup";
 import { cardTrocaHistory, cards, demoCollection, demoUser, demoWishlist, listings, sellers, valueHistory } from "./fixtures";
 import type {
   CartLine,
@@ -37,6 +38,12 @@ export const endpoints = {
   orders: "/app/api/v1/escrow/orders",
   login: "/app/api/v1/auth/login",
   register: "/app/api/v1/auth/register",
+  social: "/app/api/v1/auth/social",
+  confirmEmail: "/app/api/v1/auth/email/confirm",
+  profile: "/app/api/v1/me/profile",
+  location: "/app/api/v1/me/location",
+  deliveryDetails: "/app/api/v1/escrow/delivery-details",
+  bankAccount: "/app/api/v1/escrow/seller/bank-account",
   collection: "/app/api/v1/collection/cards",
   wishlist: "/app/api/v1/collection/wishlist",
   valueHistory: "/app/api/v1/collection/value-history",
@@ -167,6 +174,15 @@ export async function login(email: string, password: string): Promise<SessionUse
 export async function register(name: string, email: string, password: string): Promise<SessionUser> {
   if (!name || !email || password.length < 6) throw new Error("Preencha nome, e-mail e senha de 6+ caracteres");
   return delay({ ...demoUser, name, email }, 700);
+}
+
+export async function confirmEmail(code: string): Promise<void> {
+  if (!/^\d{6}$/.test(code)) throw new Error("Informe o código de 6 dígitos");
+  return delay(undefined, 500);
+}
+
+export async function completeSignup(data: SignupData): Promise<SessionUser> {
+  return delay({ id: "u-new", name: data.name, email: data.email, city: `${data.city}/${data.state.toUpperCase()}` }, 900);
 }
 
 export async function getCollection(): Promise<{ entries: (CollectionEntry & { card: MarketCard })[]; wishlist: MarketCard[]; history: typeof valueHistory }> {
