@@ -23,6 +23,12 @@ export interface MarketSeller {
   verified: boolean;
 }
 
+export interface IndexPoint {
+  periodStart: string;
+  avgBrl: number;
+  sampleCount: number;
+}
+
 export type Condition = "M" | "NM" | "SP" | "MP" | "HP" | "D";
 
 export interface MarketListing {

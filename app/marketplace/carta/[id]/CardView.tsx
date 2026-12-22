@@ -7,10 +7,12 @@ import { motion } from "framer-motion";
 import { Heart, MapPin, Repeat, ShieldCheck, ShoppingCart, Star, TrendingDown, TrendingUp } from "lucide-react";
 import { CardArt } from "@/components/market/CardArt";
 import { useMarket } from "@/components/market/MarketProvider";
-import { PriceChart, priceSeries } from "@/components/market/PriceChart";
-import { getCard } from "@/lib/market/api";
+import { PriceChart } from "@/components/market/PriceChart";
+import { getCard, getCardTrocaHistory } from "@/lib/market/api";
 import { brl, km, profileHref } from "@/lib/market/format";
-import type { ListingWithCard, MarketCard } from "@/lib/market/types";
+import type { IndexPoint, ListingWithCard, MarketCard } from "@/lib/market/types";
+
+const monthLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "");
 
 export default function CardPage() {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +20,7 @@ export default function CardPage() {
   const [data, setData] = useState<{ card: MarketCard; offers: ListingWithCard[] } | null | undefined>(undefined);
   const [sort, setSort] = useState<"price" | "near">("price");
   const [wish, setWish] = useState(false);
+  const [index, setIndex] = useState<IndexPoint[]>([]);
   const [originId, setOriginId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,12 +29,14 @@ export default function CardPage() {
 
   useEffect(() => {
     getCard(id).then(setData);
+    getCardTrocaHistory(id).then(setIndex);
   }, [id]);
 
   if (data === undefined) return <div className="mx-auto h-96 max-w-7xl animate-pulse px-4 py-10"><div className="h-full rounded-3xl bg-ds-bg-tertiary" /></div>;
   if (data === null) return <div className="py-32 text-center"><p className="font-semibold">Carta não encontrada</p><Link href="/marketplace" className="text-sm text-primary">Voltar ao início</Link></div>;
 
   const { card, offers } = data;
+  const trend = index.length >= 2 ? ((index[index.length - 1].avgBrl - index[0].avgBrl) / index[0].avgBrl) * 100 : null;
   const origin = offers.find((o) => o.id === originId) ?? null;
   const others = origin ? offers.filter((o) => o.id !== origin.id) : offers;
   const list = [...others].sort((a, b) => (sort === "price" ? a.price - b.price : a.distanceKm - b.distanceKm));
@@ -82,17 +87,29 @@ export default function CardPage() {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-ds-text-tertiary">Preço de mercado</p>
                 <p className={`${origin ? "text-3xl" : "text-5xl"} font-extrabold ${origin ? "text-ds-text-primary" : "text-primary"}`}>{brl(card.marketPrice)}</p>
-                <p className={`mt-1 inline-flex items-center gap-1 text-sm font-semibold ${card.trend >= 0 ? "text-primary" : "text-red-500"}`}>
-                  {card.trend >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
-                  {card.trend >= 0 ? "+" : ""}{card.trend}% em 30 dias
-                </p>
+                {trend !== null && (
+                  <p className={`mt-1 inline-flex items-center gap-1 text-sm font-semibold ${trend >= 0 ? "text-primary" : "text-red-500"}`}>
+                    {trend >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+                    {trend >= 0 ? "+" : ""}{trend.toFixed(1)}% no índice CardTroca
+                  </p>
+                )}
               </div>
               <dl className="flex gap-6 text-sm">
                 <div><dt className="text-xs text-ds-text-secondary">Menor preço</dt><dd className="text-lg font-bold">{brl(low)}</dd></div>
                 <div><dt className="text-xs text-ds-text-secondary">Anúncios</dt><dd className="text-lg font-bold">{offers.length}</dd></div>
               </dl>
             </div>
-            <div className="mt-4"><PriceChart points={priceSeries(card.marketPrice, card.trend)} /></div>
+            {index.length >= 2 && (
+              <div className="mt-4">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ds-text-tertiary">Índice CardTroca · média mensal das vendas no app</p>
+                <PriceChart points={index.map((p) => p.avgBrl)} />
+                <div className="mt-1 flex justify-between text-[11px] text-ds-text-secondary">
+                  <span>{monthLabel(index[0].periodStart)}</span>
+                  <span>{index.reduce((n, p) => n + p.sampleCount, 0)} vendas no período</span>
+                  <span>{monthLabel(index[index.length - 1].periodStart)}</span>
+                </div>
+              </div>
+            )}
           </div>
           {origin && <div className="mt-10 border-t-2 border-dashed border-ds-border" />}
           <div className={`mb-3 flex flex-wrap items-center justify-between gap-3 ${origin ? "mt-8" : "mt-10"}`}>

@@ -1,9 +1,10 @@
-import { cards, demoCollection, demoUser, demoWishlist, listings, sellers, valueHistory } from "./fixtures";
+import { cardTrocaHistory, cards, demoCollection, demoUser, demoWishlist, listings, sellers, valueHistory } from "./fixtures";
 import type {
   CartLine,
   CollectionEntry,
   ListingWithCard,
   MarketCard,
+  IndexPoint,
   MarketSeller,
   OrderBy,
   Quote,
@@ -31,6 +32,7 @@ export const endpoints = {
   forSale: "/app/api/v1/marketplace/listings/for-sale",
   search: "/app/api/v1/catalog/cards/search",
   card: "/app/api/v1/catalog/cards/{id}",
+  cardTrocaHistory: "/app/api/v1/catalog/cards/{id}/cardtroca-price/history",
   quote: "/app/api/v1/escrow/orders/quote",
   orders: "/app/api/v1/escrow/orders",
   login: "/app/api/v1/auth/login",
@@ -118,6 +120,10 @@ export async function getCard(id: string): Promise<{ card: MarketCard; offers: L
   const card = cardById(id);
   if (!card) return delay(null);
   return delay({ card, offers: hydrate().filter((l) => l.cardId === id).sort((a, b) => a.price - b.price) });
+}
+
+export async function getCardTrocaHistory(id: string): Promise<IndexPoint[]> {
+  return delay(cardTrocaHistory[id] ?? [], 120);
 }
 
 export async function getSeller(id: string): Promise<{ seller: MarketSeller; items: ListingWithCard[] } | null> {

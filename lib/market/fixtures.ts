@@ -66,6 +66,23 @@ export const demoCollection: CollectionEntry[] = [
 
 export const demoWishlist = ["c01", "c07", "c13", "c10"];
 
+const indexCards: Record<string, number> = { c01: 6.2, c02: 3.1, c07: 11.5, c10: 4.9, c13: 7.4, c11: 5.3 };
+
+export const cardTrocaHistory: Record<string, { periodStart: string; avgBrl: number; sampleCount: number }[]> = Object.fromEntries(
+  Object.entries(indexCards).map(([id, trend]) => {
+    const card = cards.find((c) => c.id === id)!;
+    const months = ["2026-07-01", "2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01"];
+    return [
+      id,
+      months.map((periodStart, i) => ({
+        periodStart,
+        avgBrl: Math.round(card.marketPrice * (1 - trend / 100 + (trend / 100) * (i / 5) + Math.sin(i * 1.7) * 0.012) * 100) / 100,
+        sampleCount: 2 + ((i * 3 + id.charCodeAt(2)) % 7),
+      })),
+    ];
+  }),
+);
+
 export const valueHistory = [
   { day: "Jul", value: 310 },
   { day: "Ago", value: 340 },
