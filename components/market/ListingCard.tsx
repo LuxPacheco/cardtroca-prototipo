@@ -8,7 +8,7 @@ import { useMarket } from "./MarketProvider";
 import { brl, km } from "@/lib/market/format";
 import type { ListingWithCard } from "@/lib/market/types";
 
-export function ListingCard({ listing, note, index = 0 }: { listing: ListingWithCard; note?: string; index?: number }) {
+export function ListingCard({ listing, note, index = 0, flat = false }: { listing: ListingWithCard; note?: string; index?: number; flat?: boolean }) {
   const { add } = useMarket();
   return (
     <motion.article
@@ -18,8 +18,8 @@ export function ListingCard({ listing, note, index = 0 }: { listing: ListingWith
       transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.06, ease: [0.16, 1, 0.3, 1] }}
       className="group min-w-0"
     >
-      <Link href={`/marketplace/carta/${listing.cardId}?anuncio=${listing.id}`} className="block rounded-2xl border border-ds-border bg-ds-surface p-3 shadow-elevation-1 transition-all duration-300 hover:border-primary/40 hover:shadow-elevation-3">
-        <CardArt card={listing.card} />
+      <Link href={`/marketplace/carta/${listing.cardId}?anuncio=${listing.id}`} className={flat ? "block rounded-lg border border-ds-border bg-ds-surface p-3 transition-colors hover:border-ds-text-primary/40" : "block rounded-2xl border border-ds-border bg-ds-surface p-3 shadow-elevation-1 transition-all duration-300 hover:border-primary/40 hover:shadow-elevation-3"}>
+        <CardArt card={listing.card} flat={flat} tilt={!flat} />
         <h3 className="mt-3 truncate text-sm font-semibold">{listing.card.name}</h3>
         <p className="truncate text-xs text-ds-text-secondary">{listing.card.setName} · {listing.condition} · {listing.language}</p>
         <div className="mt-2 flex items-baseline justify-between">
@@ -39,9 +39,9 @@ export function ListingCard({ listing, note, index = 0 }: { listing: ListingWith
       <button
         type="button"
         onClick={() => add(listing.id)}
-        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-ds-border bg-ds-surface py-2 text-xs font-semibold transition-all hover:border-primary hover:bg-primary hover:text-white active:scale-95"
+        className={flat ? "mt-2 w-full py-1.5 text-xs font-semibold text-primary underline-offset-4 hover:underline" : "mt-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-ds-border bg-ds-surface py-2 text-xs font-semibold transition-all hover:border-primary hover:bg-primary hover:text-white active:scale-95"}
       >
-        <Plus className="h-3.5 w-3.5" /> Adicionar
+        {!flat && <Plus className="h-3.5 w-3.5" />} Adicionar
       </button>
     </motion.article>
   );

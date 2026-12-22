@@ -9,7 +9,7 @@ import { brl } from "@/lib/market/format";
 import { cn } from "@/lib/utils";
 import type { MarketCard } from "@/lib/market/types";
 
-export function SearchBox({ large = false, initial = "" }: { large?: boolean; initial?: string }) {
+export function SearchBox({ large = false, initial = "", square = false, onDark = false }: { large?: boolean; initial?: string; square?: boolean; onDark?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState(initial);
   const [items, setItems] = useState<MarketCard[]>([]);
@@ -47,7 +47,11 @@ export function SearchBox({ large = false, initial = "" }: { large?: boolean; in
           else go(q);
         }}
         className={cn(
-          "flex items-center gap-3 rounded-full border border-ds-border bg-ds-surface shadow-elevation-2 transition-all focus-within:border-primary focus-within:shadow-primary-glow",
+          "flex items-center gap-3 border transition-all",
+          square
+            ? "rounded-lg border-ds-text-primary/25 bg-ds-surface focus-within:border-ds-text-primary"
+            : "rounded-full border-ds-border bg-ds-surface shadow-elevation-2 focus-within:border-primary focus-within:shadow-primary-glow",
+          onDark && "!border-transparent !bg-white !text-neutral-900",
           large ? "px-6 py-4 sm:py-5" : "px-4 py-2.5",
         )}
       >
@@ -71,7 +75,7 @@ export function SearchBox({ large = false, initial = "" }: { large?: boolean; in
         <button type="button" onClick={() => setScan(true)} aria-label="Escanear carta com a câmera" title="Escanear carta" className="rounded-full p-2 text-ds-text-tertiary transition-colors hover:bg-ds-bg-tertiary hover:text-primary">
           <ScanLine className={large ? "h-5 w-5" : "h-4 w-4"} />
         </button>
-        <button type="submit" className={cn("rounded-full bg-primary font-semibold text-white transition-all hover:bg-primary-600 active:scale-95", large ? "px-6 py-2.5 text-sm sm:px-8" : "px-4 py-1.5 text-xs")}>
+        <button type="submit" className={cn(square ? "rounded-md" : "rounded-full", "bg-primary font-semibold text-white transition-all hover:bg-primary-600 active:scale-95", large ? "px-6 py-2.5 text-sm sm:px-8" : "px-4 py-1.5 text-xs")}>
           Buscar
         </button>
       </form>

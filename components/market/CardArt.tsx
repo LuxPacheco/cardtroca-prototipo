@@ -10,8 +10,32 @@ const palette: Record<CardType, { grad: string; icon: string }> = {
   psychic: { grad: "from-fuchsia-400 via-purple-500 to-indigo-700", icon: "✨" },
 };
 
-export function CardArt({ card, className, tilt = true }: { card: MarketCard; className?: string; tilt?: boolean }) {
+const flatTone: Record<CardType, string> = {
+  fire: "bg-orange-100 text-orange-950 dark:bg-orange-950/60 dark:text-orange-100",
+  water: "bg-sky-100 text-sky-950 dark:bg-sky-950/60 dark:text-sky-100",
+  dark: "bg-slate-200 text-slate-900 dark:bg-slate-800 dark:text-slate-100",
+  nature: "bg-emerald-100 text-emerald-950 dark:bg-emerald-950/60 dark:text-emerald-100",
+  electric: "bg-amber-100 text-amber-950 dark:bg-amber-950/60 dark:text-amber-100",
+  psychic: "bg-violet-100 text-violet-950 dark:bg-violet-950/60 dark:text-violet-100",
+};
+
+export function CardArt({ card, className, tilt = true, flat = false }: { card: MarketCard; className?: string; tilt?: boolean; flat?: boolean }) {
   const p = palette[card.type];
+  if (flat) {
+    return (
+      <div className={cn("relative flex aspect-[5/7] w-full flex-col rounded-lg border border-black/10 p-2.5", flatTone[card.type], className)} aria-label={`${card.name}, ${card.setName}`} role="img">
+        <div className="flex items-start justify-between text-[10px] font-bold leading-tight">
+          <span className="max-w-[75%] truncate">{card.name}</span>
+          <span>{card.hp} HP</span>
+        </div>
+        <div className="mt-1.5 aspect-[5/4] rounded border border-black/10 bg-white/55 dark:bg-white/10" />
+        <div className="mt-auto flex justify-between text-[9px] font-semibold opacity-70">
+          <span>{card.number}</span>
+          <span>{card.rarity}</span>
+        </div>
+      </div>
+    );
+  }
   const holo = card.rarity === "Ultra Rara" || card.rarity === "Secreta";
   return (
     <div

@@ -37,14 +37,14 @@ function Header() {
           <Image src={`${BP}/brand/wordmark_dark.svg`} alt="" width={142} height={24} className="hidden h-6 w-auto dark:block" />
         </Link>
         {!home && <div className="hidden max-w-xl flex-1 md:block"><SearchBox /></div>}
-        <nav aria-label="Marketplace" className="ml-auto hidden items-center gap-1 lg:flex">
+        <nav aria-label="Marketplace" className="ml-auto hidden items-center gap-1 xl:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={cn("whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors hover:bg-ds-bg-tertiary", path === l.href.split("?")[0] && "text-primary")}>
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className={cn("flex items-center gap-1", home && "ml-auto lg:ml-0")}>
+        <div className={cn("flex items-center gap-1", home && "ml-auto xl:ml-0")}>
           <button type="button" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")} aria-label="Alternar tema" className="rounded-full p-2.5 hover:bg-ds-bg-tertiary">
             {resolvedTheme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
@@ -61,14 +61,14 @@ function Header() {
               )}
             </AnimatePresence>
           </Link>
-          <button type="button" onClick={() => setOpen((o) => !o)} aria-label="Menu" className="rounded-full p-2.5 hover:bg-ds-bg-tertiary lg:hidden">
+          <button type="button" onClick={() => setOpen((o) => !o)} aria-label="Menu" className="rounded-full p-2.5 hover:bg-ds-bg-tertiary xl:hidden">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
       <AnimatePresence>
         {open && (
-          <motion.nav initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-t border-ds-border lg:hidden" aria-label="Menu móvel">
+          <motion.nav initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-t border-ds-border xl:hidden" aria-label="Menu móvel">
             <div className="space-y-1 p-4">
               {!home && <div className="mb-3"><SearchBox /></div>}
               {links.map((l) => (
