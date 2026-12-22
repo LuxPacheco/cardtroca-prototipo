@@ -29,6 +29,14 @@ export interface IndexPoint {
   sampleCount: number;
 }
 
+export interface ZoneMember {
+  id: string;
+  name: string;
+  cardCount: number;
+  reputation: number;
+  isSeller: boolean;
+}
+
 export interface MarketZone {
   id: string;
   city: string;
@@ -36,7 +44,10 @@ export interface MarketZone {
   lat: number;
   lng: number;
   memberCount: number;
+  cardCount: number;
+  distanceKm: number;
   sellerIds: string[];
+  members: ZoneMember[];
 }
 
 export type Condition = "M" | "NM" | "SP" | "MP" | "HP" | "D";
