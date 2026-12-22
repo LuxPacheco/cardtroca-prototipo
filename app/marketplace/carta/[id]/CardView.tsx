@@ -95,8 +95,8 @@ export default function CardPage() {
             <div className="mt-4"><PriceChart points={priceSeries(card.marketPrice, card.trend)} /></div>
           </div>
           {origin && <div className="mt-10 border-t-2 border-dashed border-ds-border" />}
-          <div className={`mb-3 flex items-center justify-between ${origin ? "mt-8" : "mt-10"}`}>
-            <h2 className="text-lg font-bold">{origin ? `Outros vendedores anunciando essa carta · ${others.length}` : "Ofertas de vendedores"}</h2>
+          <div className={`mb-3 flex flex-wrap items-center justify-between gap-3 ${origin ? "mt-8" : "mt-10"}`}>
+            <h2 className="w-full text-[15px] font-bold sm:w-auto sm:text-lg">{origin ? `Outros vendedores anunciando essa carta · ${others.length}` : "Ofertas de vendedores"}</h2>
             <div className="flex rounded-full border border-ds-border p-1 text-xs font-semibold">
               {([["price", "Preço"], ["near", "Distância"]] as const).map(([v, l]) => (
                 <button key={v} type="button" onClick={() => setSort(v)} className={`rounded-full px-3 py-1.5 transition-colors ${sort === v ? "bg-primary text-white" : ""}`}>{l}</button>
