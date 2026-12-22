@@ -1,0 +1,171 @@
+import { cards, demoCollection, demoUser, demoWishlist, listings, sellers, valueHistory } from "./fixtures";
+import type {
+  CartLine,
+  CollectionEntry,
+  ListingWithCard,
+  MarketCard,
+  OrderBy,
+  Quote,
+  SearchParams,
+  SearchResult,
+  SessionUser,
+} from "./types";
+
+const delay = <T,>(value: T, ms = 220) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
+
+const cardById = (id: string) => cards.find((c) => c.id === id);
+
+function hydrate(): ListingWithCard[] {
+  return listings.flatMap((l) => {
+    const card = cardById(l.cardId);
+    const seller = sellers.find((s) => s.id === l.sellerId);
+    return card && seller ? [{ ...l, card, seller }] : [];
+  });
+}
+
+export const endpoints = {
+  featured: "/app/api/v1/marketplace/featured",
+  nearby: "/app/api/v1/marketplace/nearby",
+  feed: "/app/api/v1/marketplace/feed/{kind}",
+  forSale: "/app/api/v1/marketplace/listings/for-sale",
+  search: "/app/api/v1/catalog/cards/search",
+  card: "/app/api/v1/catalog/cards/{id}",
+  quote: "/app/api/v1/escrow/orders/quote",
+  orders: "/app/api/v1/escrow/orders",
+  login: "/app/api/v1/auth/login",
+  register: "/app/api/v1/auth/register",
+  collection: "/app/api/v1/collection/cards",
+  wishlist: "/app/api/v1/collection/wishlist",
+  valueHistory: "/app/api/v1/collection/value-history",
+} as const;
+
+export async function getFeatured(): Promise<ListingWithCard[]> {
+  return delay(hydrate().filter((l) => l.featured).sort((a, b) => b.card.marketPrice - a.card.marketPrice).slice(0, 8));
+}
+
+export async function getNearby(): Promise<ListingWithCard[]> {
+  const perSeller: Record<string, number> = {};
+  const picked = hydrate()
+    .filter((l) => l.distanceKm <= 100)
+    .sort((a, b) => a.distanceKm - b.distanceKm || b.card.marketPrice - a.card.marketPrice)
+    .filter((l) => (perSeller[l.sellerId] = (perSeller[l.sellerId] ?? 0) + 1) <= 2);
+  return delay(picked.slice(0, 8));
+}
+
+export async function getRecommended(wishlist: string[] = []): Promise<(ListingWithCard & { reason: string })[]> {
+  const all = hydrate();
+  const set = new Set(wishlist);
+  const ranked = all
+    .map((l) => ({
+      ...l,
+      reason: set.has(l.cardId) ? "Está na sua lista de desejos" : l.card.trend >= 5 ? `Em alta: +${l.card.trend.toFixed(1)}% na semana` : "Popular entre colecionadores",
+      score: (set.has(l.cardId) ? 100 : 0) + l.card.trend,
+    }))
+    .sort((a, b) => b.score - a.score);
+  const seen = new Set<string>();
+  const unique = ranked.filter((l) => (seen.has(l.cardId) ? false : (seen.add(l.cardId), true)));
+  return delay(unique.slice(0, 8).map((l) => ({ ...l, score: undefined })));
+}
+
+export const SEARCH_DEFAULT_DISTANCE = 50;
+
+const byOrder = (orderBy: OrderBy) => (a: ListingWithCard, b: ListingWithCard) => {
+  if (orderBy === "price_asc") return a.price - b.price;
+  if (orderBy === "reputation") return b.seller.rating - a.seller.rating || b.seller.reviews - a.seller.reviews;
+  if (orderBy === "newest") return b.id.localeCompare(a.id);
+  return a.distanceKm - b.distanceKm || a.price - b.price;
+};
+
+export async function searchListings(params: SearchParams): Promise<ListingWithCard[]> {
+  const q = (params.q ?? "").trim().toLowerCase();
+  const max = params.maxDistance ?? SEARCH_DEFAULT_DISTANCE;
+  const rows = hydrate()
+    .filter((l) => !q || l.card.name.toLowerCase().includes(q) || l.card.setName.toLowerCase().includes(q) || l.card.number.includes(q) || `${l.card.number}`.toLowerCase() === q)
+    .filter((l) => !params.condition || l.condition === params.condition)
+    .filter((l) => !params.setName || l.card.setName === params.setName)
+    .filter((l) => l.distanceKm <= max)
+    .sort(byOrder(params.orderBy ?? "distance"));
+  return delay(rows, 160);
+}
+
+export async function searchCards(params: SearchParams): Promise<SearchResult[]> {
+  const rows = await searchListings(params);
+  const seen = new Map<string, SearchResult>();
+  for (const l of rows) {
+    const cur = seen.get(l.cardId);
+    if (!cur) seen.set(l.cardId, { card: l.card, offers: 1, minPrice: l.price, nearestKm: l.distanceKm });
+    else {
+      cur.offers += 1;
+      cur.minPrice = Math.min(cur.minPrice, l.price);
+      cur.nearestKm = Math.min(cur.nearestKm, l.distanceKm);
+    }
+  }
+  return Array.from(seen.values());
+}
+
+export async function getSetNames(): Promise<string[]> {
+  return delay(Array.from(new Set(cards.map((c) => c.setName))).sort(), 60);
+}
+
+export async function suggest(q: string): Promise<MarketCard[]> {
+  const s = q.trim().toLowerCase();
+  if (!s) return [];
+  return delay(cards.filter((c) => c.name.toLowerCase().includes(s) || c.setName.toLowerCase().includes(s)).slice(0, 6), 60);
+}
+
+export async function getCard(id: string): Promise<{ card: MarketCard; offers: ListingWithCard[] } | null> {
+  const card = cardById(id);
+  if (!card) return delay(null);
+  return delay({ card, offers: hydrate().filter((l) => l.cardId === id).sort((a, b) => a.price - b.price) });
+}
+
+export async function getListings(ids: string[]): Promise<ListingWithCard[]> {
+  return delay(hydrate().filter((l) => ids.includes(l.id)), 80);
+}
+
+export const FREE_SHIPPING_FROM = 300;
+export const SHIPPING_PER_SELLER = 14.9;
+
+export async function quote(lines: CartLine[]): Promise<Quote> {
+  const rows = hydrate();
+  let subtotal = 0;
+  const perSeller: Record<string, number> = {};
+  for (const line of lines) {
+    const l = rows.find((r) => r.id === line.listingId);
+    if (!l) continue;
+    subtotal += l.price * line.quantity;
+    perSeller[l.sellerId] = (perSeller[l.sellerId] ?? 0) + l.price * line.quantity;
+  }
+  const sellers = Object.keys(perSeller).length;
+  const shipping = Object.values(perSeller).reduce((s, v) => s + (v >= FREE_SHIPPING_FROM ? 0 : SHIPPING_PER_SELLER), 0);
+  const fee = Math.round(subtotal * 0.05 * 100) / 100;
+  return delay({ subtotal, shipping, fee, total: subtotal + shipping + fee, sellers }, 120);
+}
+
+export async function createOrder(lines: CartLine[]): Promise<{ id: string; items: number }> {
+  return delay({ id: `CT-${Math.floor(100000 + Math.random() * 899999)}`, items: lines.length }, 900);
+}
+
+export async function login(email: string, password: string): Promise<SessionUser> {
+  if (!email || !password) throw new Error("Informe e-mail e senha");
+  return delay({ ...demoUser, email }, 600);
+}
+
+export async function register(name: string, email: string, password: string): Promise<SessionUser> {
+  if (!name || !email || password.length < 6) throw new Error("Preencha nome, e-mail e senha de 6+ caracteres");
+  return delay({ ...demoUser, name, email }, 700);
+}
+
+export async function getCollection(): Promise<{ entries: (CollectionEntry & { card: MarketCard })[]; wishlist: MarketCard[]; history: typeof valueHistory }> {
+  const entries = demoCollection.flatMap((e) => {
+    const card = cardById(e.cardId);
+    return card ? [{ ...e, card }] : [];
+  });
+  const wishlist = demoWishlist.flatMap((id) => {
+    const c = cardById(id);
+    return c ? [c] : [];
+  });
+  return delay({ entries, wishlist, history: valueHistory });
+}
+
+export const wishlistIds = demoWishlist;

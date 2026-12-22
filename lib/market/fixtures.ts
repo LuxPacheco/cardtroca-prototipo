@@ -1,0 +1,76 @@
+import type { CollectionEntry, MarketCard, MarketListing, MarketSeller } from "./types";
+
+export const cards: MarketCard[] = [
+  { id: "c01", name: "Charizard ex", setName: "Obsidian Flames", number: "125/197", rarity: "Ultra Rara", type: "fire", hp: 330, marketPrice: 189.9, trend: 6.2 },
+  { id: "c02", name: "Pikachu VMAX", setName: "Vivid Voltage", number: "044/185", rarity: "Ultra Rara", type: "electric", hp: 310, marketPrice: 142, trend: 3.1 },
+  { id: "c03", name: "Mewtwo V", setName: "Pokémon GO", number: "030/078", rarity: "Rara", type: "psychic", hp: 220, marketPrice: 38.5, trend: -2.4 },
+  { id: "c04", name: "Gengar VMAX", setName: "Fusion Strike", number: "157/264", rarity: "Ultra Rara", type: "dark", hp: 320, marketPrice: 96, trend: 8.8 },
+  { id: "c05", name: "Blastoise ex", setName: "151", number: "009/165", rarity: "Rara", type: "water", hp: 280, marketPrice: 54.9, trend: 1.2 },
+  { id: "c06", name: "Venusaur ex", setName: "151", number: "003/165", rarity: "Rara", type: "nature", hp: 340, marketPrice: 47, trend: 0.4 },
+  { id: "c07", name: "Umbreon VMAX", setName: "Evolving Skies", number: "215/203", rarity: "Secreta", type: "dark", hp: 310, marketPrice: 1180, trend: 11.5 },
+  { id: "c08", name: "Lugia V", setName: "Silver Tempest", number: "138/195", rarity: "Ultra Rara", type: "psychic", hp: 220, marketPrice: 72.5, trend: -1.1 },
+  { id: "c09", name: "Gyarados ex", setName: "Paldea Evolved", number: "049/193", rarity: "Rara", type: "water", hp: 260, marketPrice: 21.9, trend: 2.7 },
+  { id: "c10", name: "Raichu", setName: "Base Set", number: "014/102", rarity: "Rara", type: "electric", hp: 80, marketPrice: 310, trend: 4.9 },
+  { id: "c11", name: "Arcanine", setName: "Base Set", number: "023/102", rarity: "Rara", type: "fire", hp: 100, marketPrice: 165, trend: 5.3 },
+  { id: "c12", name: "Eevee", setName: "Celebrations", number: "020/025", rarity: "Comum", type: "nature", hp: 60, marketPrice: 6.9, trend: 0.8 },
+  { id: "c13", name: "Mew ex", setName: "151", number: "151/165", rarity: "Ultra Rara", type: "psychic", hp: 180, marketPrice: 118, trend: 7.4 },
+  { id: "c14", name: "Snorlax", setName: "Jungle", number: "011/064", rarity: "Rara", type: "dark", hp: 90, marketPrice: 89, trend: -0.6 },
+  { id: "c15", name: "Magikarp", setName: "Paldea Evolved", number: "203/193", rarity: "Incomum", type: "water", hp: 30, marketPrice: 12.5, trend: 1.9 },
+  { id: "c16", name: "Bulbasaur", setName: "Celebrations", number: "001/025", rarity: "Comum", type: "nature", hp: 70, marketPrice: 8.4, trend: 0.2 },
+  { id: "c17", name: "Charmander", setName: "Obsidian Flames", number: "026/197", rarity: "Comum", type: "fire", hp: 70, marketPrice: 2.5, trend: 0 },
+  { id: "c18", name: "Dragonite V", setName: "Brilliant Stars", number: "192/172", rarity: "Ultra Rara", type: "electric", hp: 230, marketPrice: 64, trend: 2.3 },
+];
+
+export const sellers: MarketSeller[] = [
+  { id: "s1", name: "Loja Pallet", city: "Campinas", state: "SP", rating: 4.9, reviews: 482, sales: 1320, verified: true },
+  { id: "s2", name: "Bruno Cards", city: "São Paulo", state: "SP", rating: 4.8, reviews: 211, sales: 640, verified: true },
+  { id: "s3", name: "Ana Colecionadora", city: "Osasco", state: "SP", rating: 5, reviews: 58, sales: 97, verified: false },
+  { id: "s4", name: "TCG Sul", city: "Porto Alegre", state: "RS", rating: 4.7, reviews: 330, sales: 905, verified: true },
+  { id: "s5", name: "Rafa Troca", city: "Santo André", state: "SP", rating: 4.6, reviews: 74, sales: 160, verified: false },
+  { id: "s6", name: "Cerulean Games", city: "Rio de Janeiro", state: "RJ", rating: 4.9, reviews: 612, sales: 2210, verified: true },
+];
+
+const near: Record<string, number> = { s1: 94, s2: 8, s3: 17, s4: 1110, s5: 21, s6: 430 };
+const cond: MarketListing["condition"][] = ["NM", "M", "NM", "SP", "MP", "HP", "D"];
+const factor = [1.0, 1.12, 0.98, 0.9, 0.78, 0.62, 0.4];
+
+export const listings: MarketListing[] = cards.flatMap((card, i) =>
+  [0, 1, 2, 3].map((k) => {
+    const sellerId = sellers[(i + k * 2) % sellers.length].id;
+    const c = (i + k) % cond.length;
+    return {
+      id: `l${card.id.slice(1)}-${k + 1}`,
+      cardId: card.id,
+      sellerId,
+      price: Math.round(card.marketPrice * factor[c] * 100) / 100,
+      condition: cond[c],
+      language: (k === 3 ? "EN" : "PT") as "PT" | "EN",
+      quantity: 1 + ((i + k) % 3),
+      distanceKm: near[sellerId],
+      acceptsTrade: (i + k) % 3 === 0,
+      featured: k === 0 && i % 2 === 0,
+    };
+  }),
+);
+
+export const demoUser = { id: "u1", name: "Lucas", email: "demo@cardtroca.com", city: "São Paulo" };
+
+export const demoCollection: CollectionEntry[] = [
+  { cardId: "c03", condition: "NM", quantity: 1, album: "Favoritas" },
+  { cardId: "c05", condition: "SP", quantity: 2, album: "151" },
+  { cardId: "c12", condition: "NM", quantity: 3, album: "Favoritas" },
+  { cardId: "c15", condition: "NM", quantity: 1, album: "Paldea" },
+  { cardId: "c09", condition: "MP", quantity: 1, album: "Paldea" },
+  { cardId: "c16", condition: "NM", quantity: 2, album: "151" },
+];
+
+export const demoWishlist = ["c01", "c07", "c13", "c10"];
+
+export const valueHistory = [
+  { day: "Jul", value: 310 },
+  { day: "Ago", value: 340 },
+  { day: "Set", value: 335 },
+  { day: "Out", value: 402 },
+  { day: "Nov", value: 455 },
+  { day: "Dez", value: 498 },
+];

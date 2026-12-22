@@ -1,0 +1,48 @@
+"use client";
+
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { MapPin, Plus, ShieldCheck, Repeat } from "lucide-react";
+import { CardArt } from "./CardArt";
+import { useMarket } from "./MarketProvider";
+import { brl, km } from "@/lib/market/format";
+import type { ListingWithCard } from "@/lib/market/types";
+
+export function ListingCard({ listing, note, index = 0 }: { listing: ListingWithCard; note?: string; index?: number }) {
+  const { add } = useMarket();
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+      className="group w-44 shrink-0 snap-start sm:w-52"
+    >
+      <Link href={`/marketplace/carta/${listing.cardId}`} className="block rounded-2xl border border-ds-border bg-ds-surface p-3 shadow-elevation-1 transition-all duration-300 hover:border-primary/40 hover:shadow-elevation-3">
+        <CardArt card={listing.card} />
+        <h3 className="mt-3 truncate text-sm font-semibold">{listing.card.name}</h3>
+        <p className="truncate text-xs text-ds-text-secondary">{listing.card.setName} · {listing.condition} · {listing.language}</p>
+        <div className="mt-2 flex items-baseline justify-between">
+          <span className="text-base font-bold text-primary">{brl(listing.price)}</span>
+          {listing.acceptsTrade && (
+            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-accent">
+              <Repeat className="h-3 w-3" /> troca
+            </span>
+          )}
+        </div>
+        <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-ds-text-secondary">
+          <MapPin className="h-3 w-3 shrink-0" /> {km(listing.distanceKm)} · {listing.seller.city}
+          {listing.seller.verified && <ShieldCheck className="h-3 w-3 shrink-0 text-primary" aria-label="Vendedor verificado" />}
+        </p>
+        {note && <p className="mt-1.5 rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary">{note}</p>}
+      </Link>
+      <button
+        type="button"
+        onClick={() => add(listing.id)}
+        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-ds-border bg-ds-surface py-2 text-xs font-semibold transition-all hover:border-primary hover:bg-primary hover:text-white active:scale-95"
+      >
+        <Plus className="h-3.5 w-3.5" /> Adicionar
+      </button>
+    </motion.article>
+  );
+}
