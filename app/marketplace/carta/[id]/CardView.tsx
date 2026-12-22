@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { Heart, MapPin, Repeat, ShieldCheck, ShoppingCart, Star, TrendingDown, TrendingUp } from "lucide-react";
+import { Heart, ImageOff, MapPin, PlusCircle, Repeat, ShieldCheck, ShoppingCart, Star, TrendingDown, TrendingUp } from "lucide-react";
 import { CardArt } from "@/components/market/CardArt";
 import { useMarket } from "@/components/market/MarketProvider";
 import { PriceChart } from "@/components/market/PriceChart";
@@ -40,7 +40,8 @@ export default function CardPage() {
   const origin = offers.find((o) => o.id === originId) ?? null;
   const others = origin ? offers.filter((o) => o.id !== origin.id) : offers;
   const list = [...others].sort((a, b) => (sort === "price" ? a.price - b.price : a.distanceKm - b.distanceKm));
-  const low = Math.min(...offers.map((o) => o.price));
+  const low = offers.length ? Math.min(...offers.map((o) => o.price)) : null;
+  const noOffers = offers.length === 0;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -49,7 +50,7 @@ export default function CardPage() {
       </nav>
       <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="mx-auto w-full max-w-xs lg:sticky lg:top-24 lg:self-start">
-          <CardArt card={card} tilt={false} className="shadow-elevation-4" />
+          <CardArt card={card} tilt={false} muted={noOffers} className="shadow-elevation-4" />
         </motion.div>
         <div>
           <div className="flex items-start justify-between gap-4">
@@ -95,7 +96,7 @@ export default function CardPage() {
                 )}
               </div>
               <dl className="flex gap-6 text-sm">
-                <div><dt className="text-xs text-ds-text-secondary">Menor preço</dt><dd className="text-lg font-bold">{brl(low)}</dd></div>
+                <div><dt className="text-xs text-ds-text-secondary">Menor preço</dt><dd className="text-lg font-bold">{low === null ? "—" : brl(low)}</dd></div>
                 <div><dt className="text-xs text-ds-text-secondary">Anúncios</dt><dd className="text-lg font-bold">{offers.length}</dd></div>
               </dl>
             </div>
@@ -111,6 +112,17 @@ export default function CardPage() {
               </div>
             )}
           </div>
+          {noOffers && (
+            <div className="mt-8 rounded-3xl border border-dashed border-ds-border bg-ds-bg-secondary p-8 text-center">
+              <ImageOff className="mx-auto h-10 w-10 text-ds-text-tertiary" />
+              <p className="mt-3 font-semibold">Ninguém anuncia essa carta agora</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-ds-text-secondary">Ela existe no catálogo CardTroca. Tem uma? Anuncie e apareça para quem está procurando.</p>
+              <Link href={`/marketplace/anunciar?carta=${card.id}`} className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-primary-glow transition-all hover:bg-primary-600 active:scale-95">
+                <PlusCircle className="h-4 w-4" /> Anunciar essa carta
+              </Link>
+            </div>
+          )}
+          {!noOffers && <div>
           {origin && <div className="mt-10 border-t-2 border-dashed border-ds-border" />}
           <div className={`mb-3 flex flex-wrap items-center justify-between gap-3 ${origin ? "mt-8" : "mt-10"}`}>
             <h2 className="w-full text-[15px] font-bold sm:w-auto sm:text-lg">{origin ? `Outros vendedores anunciando essa carta · ${others.length}` : "Ofertas de vendedores"}</h2>
@@ -150,6 +162,7 @@ export default function CardPage() {
               </motion.li>
             ))}
           </ul>
+          </div>}
         </div>
       </div>
     </div>

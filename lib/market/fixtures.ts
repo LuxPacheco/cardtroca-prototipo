@@ -21,6 +21,21 @@ export const cards: MarketCard[] = [
   { id: "c18", name: "Dragonite V", setName: "Brilliant Stars", number: "192/172", rarity: "Ultra Rara", type: "electric", hp: 230, marketPrice: 64, trend: 2.3 },
 ];
 
+export const catalogOnly: MarketCard[] = [
+  { id: "k01", name: "Charizard", setName: "Base Set", number: "004/102", rarity: "Rara", type: "fire", hp: 120, marketPrice: 2890, trend: 3.4 },
+  { id: "k02", name: "Blastoise", setName: "Base Set", number: "002/102", rarity: "Rara", type: "water", hp: 100, marketPrice: 640, trend: 2.1 },
+  { id: "k03", name: "Venusaur", setName: "Base Set", number: "015/102", rarity: "Rara", type: "nature", hp: 100, marketPrice: 520, trend: 1.6 },
+  { id: "k04", name: "Rayquaza VMAX", setName: "Evolving Skies", number: "218/203", rarity: "Secreta", type: "dark", hp: 320, marketPrice: 410, trend: 5.8 },
+  { id: "k05", name: "Lucario VSTAR", setName: "Brilliant Stars", number: "079/172", rarity: "Ultra Rara", type: "psychic", hp: 280, marketPrice: 58, trend: -0.9 },
+  { id: "k06", name: "Pikachu", setName: "Celebrations", number: "005/025", rarity: "Comum", type: "electric", hp: 60, marketPrice: 19.9, trend: 0.5 },
+  { id: "k07", name: "Charizard V", setName: "Brilliant Stars", number: "154/172", rarity: "Ultra Rara", type: "fire", hp: 220, marketPrice: 134, trend: 4.2 },
+  { id: "k08", name: "Mewtwo ex", setName: "151", number: "150/165", rarity: "Ultra Rara", type: "psychic", hp: 230, marketPrice: 88, trend: 1.3 },
+  { id: "k09", name: "Gardevoir ex", setName: "Scarlet & Violet", number: "086/198", rarity: "Rara", type: "psychic", hp: 310, marketPrice: 46, trend: -1.8 },
+  { id: "k10", name: "Tyranitar V", setName: "Silver Tempest", number: "096/195", rarity: "Ultra Rara", type: "dark", hp: 230, marketPrice: 29.9, trend: 0.7 },
+  { id: "k11", name: "Greninja ex", setName: "Obsidian Flames", number: "056/197", rarity: "Rara", type: "water", hp: 310, marketPrice: 37.5, trend: 2.9 },
+  { id: "k12", name: "Sprigatito", setName: "Scarlet & Violet", number: "013/198", rarity: "Comum", type: "nature", hp: 70, marketPrice: 3.2, trend: 0 },
+];
+
 export const sellers: MarketSeller[] = [
   { id: "s1", name: "Loja Pallet", city: "Campinas", state: "SP", rating: 4.9, reviews: 482, sales: 1320, verified: true },
   { id: "s2", name: "Bruno Cards", city: "São Paulo", state: "SP", rating: 4.8, reviews: 211, sales: 640, verified: true },

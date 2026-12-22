@@ -7,12 +7,12 @@ import { ScanInApp } from "./ScanInApp";
 import { suggest } from "@/lib/market/api";
 import { brl } from "@/lib/market/format";
 import { cn } from "@/lib/utils";
-import type { MarketCard } from "@/lib/market/types";
+import type { SuggestItem } from "@/lib/market/types";
 
 export function SearchBox({ large = false, initial = "", square = false, onDark = false }: { large?: boolean; initial?: string; square?: boolean; onDark?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState(initial);
-  const [items, setItems] = useState<MarketCard[]>([]);
+  const [items, setItems] = useState<SuggestItem[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [scan, setScan] = useState(false);
@@ -43,7 +43,7 @@ export function SearchBox({ large = false, initial = "", square = false, onDark 
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          if (active >= 0 && items[active]) router.push(`/marketplace/carta/${items[active].id}`);
+          if (active >= 0 && items[active]) router.push(`/marketplace/carta/${items[active].card.id}`);
           else go(q);
         }}
         className={cn(
@@ -81,19 +81,23 @@ export function SearchBox({ large = false, initial = "", square = false, onDark 
       </form>
       {open && items.length > 0 && (
         <ul role="listbox" className="absolute left-0 right-0 top-full z-40 mt-2 animate-scale-in overflow-hidden rounded-2xl border border-ds-border bg-ds-surface shadow-elevation-4">
-          {items.map((c, i) => (
+          {items.map(({ card: c, listed }, i) => (
             <li key={c.id} role="option" aria-selected={i === active}>
               <button
                 type="button"
                 onMouseEnter={() => setActive(i)}
                 onClick={() => router.push(`/marketplace/carta/${c.id}`)}
-                className={cn("flex w-full items-center justify-between gap-3 px-5 py-3 text-left text-sm", i === active ? "bg-primary/10" : "hover:bg-ds-bg-secondary")}
+                className={cn("flex w-full items-center justify-between gap-3 px-5 py-3 text-left text-sm", i === active ? "bg-primary/10" : "hover:bg-ds-bg-secondary", !listed && "text-ds-text-secondary")}
               >
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{c.name}</span>
+                  <span className={cn("block truncate font-semibold", !listed && "text-ds-text-secondary")}>{c.name}</span>
                   <span className="block truncate text-xs text-ds-text-secondary">{c.setName} · {c.number}</span>
                 </span>
-                <span className="shrink-0 font-semibold text-primary">{brl(c.marketPrice)}</span>
+                {listed ? (
+                  <span className="shrink-0 font-semibold text-primary">{brl(c.marketPrice)}</span>
+                ) : (
+                  <span className="shrink-0 rounded-full bg-ds-bg-tertiary px-2.5 py-1 text-[11px] font-semibold text-ds-text-secondary">Sem anúncios</span>
+                )}
               </button>
             </li>
           ))}

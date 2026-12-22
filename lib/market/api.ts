@@ -1,5 +1,5 @@
 import type { SignupData } from "./signup";
-import { cardTrocaHistory, cards, userLocation, zones, demoCollection, demoUser, demoWishlist, listings, sellers, valueHistory } from "./fixtures";
+import { cardTrocaHistory, cards, catalogOnly, userLocation, zones, demoCollection, demoUser, demoWishlist, listings, sellers, valueHistory } from "./fixtures";
 import type {
   CartLine,
   CollectionEntry,
@@ -8,16 +8,24 @@ import type {
   IndexPoint,
   MarketZone,
   MarketSeller,
+  NewListingInput,
   OrderBy,
   Quote,
   SearchParams,
   SearchResult,
   SessionUser,
+  SuggestItem,
 } from "./types";
 
 const delay = <T,>(value: T, ms = 220) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
 
-const cardById = (id: string) => cards.find((c) => c.id === id);
+const catalog: MarketCard[] = [...cards, ...catalogOnly];
+
+const cardById = (id: string) => catalog.find((c) => c.id === id);
+
+const matchesCard = (c: MarketCard, q: string) => c.name.toLowerCase().includes(q) || c.setName.toLowerCase().includes(q) || c.number.toLowerCase().includes(q);
+
+const isListed = (id: string) => listings.some((l) => l.cardId === id);
 
 function hydrate(): ListingWithCard[] {
   return listings.flatMap((l) => {
@@ -112,17 +120,46 @@ export async function searchCards(params: SearchParams): Promise<SearchResult[]>
       cur.nearestKm = Math.min(cur.nearestKm, l.distanceKm);
     }
   }
-  return Array.from(seen.values());
+  const q = (params.q ?? "").trim().toLowerCase();
+  const withoutOffers =
+    (q || params.setName) && !params.condition
+      ? catalog
+          .filter((c) => !seen.has(c.id) && !isListed(c.id))
+          .filter((c) => !q || matchesCard(c, q))
+          .filter((c) => !params.setName || c.setName === params.setName)
+          .map((card) => ({ card, offers: 0, minPrice: 0, nearestKm: 0 }))
+      : [];
+  return [...Array.from(seen.values()), ...withoutOffers];
 }
 
 export async function getSetNames(): Promise<string[]> {
-  return delay(Array.from(new Set(cards.map((c) => c.setName))).sort(), 60);
+  return delay(Array.from(new Set(catalog.map((c) => c.setName))).sort(), 60);
 }
 
-export async function suggest(q: string): Promise<MarketCard[]> {
+export async function suggest(q: string): Promise<SuggestItem[]> {
   const s = q.trim().toLowerCase();
   if (!s) return [];
-  return delay(cards.filter((c) => c.name.toLowerCase().includes(s) || c.setName.toLowerCase().includes(s)).slice(0, 6), 60);
+  const found = catalog.filter((c) => matchesCard(c, s)).map((card) => ({ card, listed: isListed(card.id) }));
+  const ordered = [...found.filter((i) => i.listed), ...found.filter((i) => !i.listed)];
+  return delay(ordered.slice(0, 6), 60);
+}
+
+export async function searchCatalog(q: string): Promise<SuggestItem[]> {
+  const s = q.trim().toLowerCase();
+  const found = catalog.filter((c) => !s || matchesCard(c, s)).slice(0, 12);
+  return delay(found.map((card) => ({ card, listed: isListed(card.id) })), 100);
+}
+
+export async function createListing(input: NewListingInput, user: SessionUser): Promise<{ id: string }> {
+  const card = cardById(input.cardId);
+  if (!card) throw new Error("Carta não encontrada no catálogo");
+  if (!(input.price > 0)) throw new Error("Informe o preço do anúncio");
+  if (!(input.quantity >= 1)) throw new Error("Informe a quantidade");
+  if (!sellers.some((s) => s.id === user.id))
+    sellers.push({ id: user.id, name: user.name, city: user.city.split("/")[0], state: user.city.split("/")[1] ?? "SP", rating: 5, reviews: 0, sales: 0, verified: false });
+  const id = `l-new-${listings.length + 1}`;
+  listings.push({ id, cardId: input.cardId, sellerId: user.id, price: input.price, condition: input.condition, language: input.language, quantity: input.quantity, distanceKm: 0, acceptsTrade: input.acceptsTrade, featured: false });
+  return delay({ id }, 800);
 }
 
 export async function getCard(id: string): Promise<{ card: MarketCard; offers: ListingWithCard[] } | null> {

@@ -19,11 +19,11 @@ const flatTone: Record<CardType, string> = {
   psychic: "bg-violet-100 text-violet-950 dark:bg-violet-950/60 dark:text-violet-100",
 };
 
-export function CardArt({ card, className, tilt = true, flat = false }: { card: MarketCard; className?: string; tilt?: boolean; flat?: boolean }) {
+export function CardArt({ card, className, tilt = true, flat = false, muted = false }: { card: MarketCard; className?: string; tilt?: boolean; flat?: boolean; muted?: boolean }) {
   const p = palette[card.type];
   if (flat) {
     return (
-      <div className={cn("relative flex aspect-[5/7] w-full flex-col rounded-lg border border-black/10 p-2.5", flatTone[card.type], className)} aria-label={`${card.name}, ${card.setName}`} role="img">
+      <div className={cn("relative flex aspect-[5/7] w-full flex-col rounded-lg border border-black/10 p-2.5", flatTone[card.type], muted && "grayscale", className)} aria-label={`${card.name}, ${card.setName}`} role="img">
         <div className="flex items-start justify-between text-[10px] font-bold leading-tight">
           <span className="max-w-[75%] truncate">{card.name}</span>
           <span>{card.hp} HP</span>
@@ -41,6 +41,7 @@ export function CardArt({ card, className, tilt = true, flat = false }: { card: 
     <div
       className={cn(
         "group/card relative aspect-[5/7] w-full overflow-hidden rounded-xl bg-gradient-to-br p-2.5 text-white shadow-lg ring-1 ring-black/10 transition-transform duration-500 ease-out",
+        muted && "grayscale",
         tilt && "group-hover:-translate-y-1 group-hover:rotate-[-1.5deg] group-hover:scale-[1.03]",
         p.grad,
         className,

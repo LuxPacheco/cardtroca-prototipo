@@ -80,6 +80,20 @@ export interface SearchParams {
   maxDistance?: number;
 }
 
+export interface SuggestItem {
+  card: MarketCard;
+  listed: boolean;
+}
+
+export interface NewListingInput {
+  cardId: string;
+  condition: Condition;
+  language: "PT" | "EN" | "JP";
+  quantity: number;
+  price: number;
+  acceptsTrade: boolean;
+}
+
 export interface SearchResult {
   card: MarketCard;
   offers: number;
