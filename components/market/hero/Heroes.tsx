@@ -150,7 +150,7 @@ export function HeroMarca() {
   );
 }
 
-export function HeroMarcaVitrine() {
+export function HeroMarcaVitrine({ flat = true }: { flat?: boolean }) {
   const [items, setItems] = useState<ListingWithCard[] | null>(null);
   useEffect(() => {
     getFeatured().then((r) => setItems(r.slice(0, 6)));
@@ -175,8 +175,8 @@ export function HeroMarcaVitrine() {
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
           {items === null
-            ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-lg bg-white/10" />)
-            : items.map((l, i) => <ListingCard key={l.id} listing={l} index={i} flat />)}
+            ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-2xl bg-white/10" />)
+            : items.map((l, i) => <ListingCard key={l.id} listing={l} index={i} flat={flat} />)}
         </div>
       </div>
     </section>
