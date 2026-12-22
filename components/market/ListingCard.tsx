@@ -16,7 +16,7 @@ export function ListingCard({ listing, note, index = 0 }: { listing: ListingWith
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.06, ease: [0.16, 1, 0.3, 1] }}
-      className="group w-44 shrink-0 snap-start sm:w-52"
+      className="group min-w-0"
     >
       <Link href={`/marketplace/carta/${listing.cardId}`} className="block rounded-2xl border border-ds-border bg-ds-surface p-3 shadow-elevation-1 transition-all duration-300 hover:border-primary/40 hover:shadow-elevation-3">
         <CardArt card={listing.card} />

@@ -35,9 +35,9 @@ export function Rail({ user, id, title, subtitle, href, load, icon }: { user?: s
           Ver todos <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Link>
       </div>
-      <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {items === null
-          ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-[22rem] w-44 shrink-0 animate-pulse rounded-2xl bg-ds-bg-tertiary sm:w-52" />)
+          ? Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-[22rem] animate-pulse rounded-2xl bg-ds-bg-tertiary" />)
           : items.map((l, i) => <ListingCard key={l.id} listing={l} index={i} note={l.reason} />)}
       </div>
     </section>
