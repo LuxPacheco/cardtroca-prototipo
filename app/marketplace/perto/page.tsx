@@ -4,10 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Map as MapIcon, Repeat, ShieldCheck, Star } from "lucide-react";
-import { NearbyMap } from "@/components/market/NearbyMap";
-import { searchListings } from "@/lib/market/api";
+import { OsmMap } from "@/components/market/OsmMap";
+import { getZones, searchListings } from "@/lib/market/api";
 import { brl, km, profileHref } from "@/lib/market/format";
-import type { ListingWithCard, OrderBy } from "@/lib/market/types";
+import type { ListingWithCard, MarketZone, OrderBy } from "@/lib/market/types";
 
 const distances = [5, 25, 50, 100] as const;
 const orders = [["distance", "Mais próximos"], ["price_asc", "Menor preço"], ["reputation", "Melhor avaliação"]] as const;
@@ -17,7 +17,12 @@ export default function NearbyPage() {
   const [order, setOrder] = useState<OrderBy>("distance");
   const [rows, setRows] = useState<ListingWithCard[] | null>(null);
   const [sel, setSel] = useState<string | null>(null);
+  const [zoneData, setZoneData] = useState<{ zones: MarketZone[]; user: { lat: number; lng: number } } | null>(null);
   const refs = useRef<Record<string, HTMLElement | null>>({});
+
+  useEffect(() => {
+    getZones().then(setZoneData);
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -63,7 +68,20 @@ export default function NearbyPage() {
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="h-[22rem] lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)] lg:self-start">
-          <NearbyMap sellers={groups.map((g) => g.seller)} distances={Object.fromEntries(groups.map((g) => [g.seller.id, g.km]))} maxKm={maxKm} selected={sel} onSelect={pick} />
+          {zoneData ? (
+            <OsmMap
+              zones={zoneData.zones}
+              user={zoneData.user}
+              ringKm={maxKm}
+              selectedZone={zoneData.zones.find((z) => sel && z.sellerIds.includes(sel))?.id ?? null}
+              onSelectZone={(id) => {
+                const first = zoneData.zones.find((z) => z.id === id)?.sellerIds.find((sid) => groups.some((g) => g.seller.id === sid));
+                pick(first ?? null);
+              }}
+            />
+          ) : (
+            <div className="h-full min-h-[22rem] animate-pulse rounded-3xl bg-ds-bg-tertiary" />
+          )}
         </div>
         <div className="space-y-4">
           {rows === null && Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-44 animate-pulse rounded-2xl bg-ds-bg-tertiary" />)}

@@ -1,11 +1,12 @@
 import type { SignupData } from "./signup";
-import { cardTrocaHistory, cards, demoCollection, demoUser, demoWishlist, listings, sellers, valueHistory } from "./fixtures";
+import { cardTrocaHistory, cards, userLocation, zones, demoCollection, demoUser, demoWishlist, listings, sellers, valueHistory } from "./fixtures";
 import type {
   CartLine,
   CollectionEntry,
   ListingWithCard,
   MarketCard,
   IndexPoint,
+  MarketZone,
   MarketSeller,
   OrderBy,
   Quote,
@@ -29,6 +30,7 @@ function hydrate(): ListingWithCard[] {
 export const endpoints = {
   featured: "/app/api/v1/marketplace/featured",
   nearby: "/app/api/v1/marketplace/nearby",
+  nearbyZones: "/app/api/v1/marketplace/nearby/bubbles",
   feed: "/app/api/v1/marketplace/feed/{kind}",
   forSale: "/app/api/v1/marketplace/listings/for-sale",
   search: "/app/api/v1/catalog/cards/search",
@@ -131,6 +133,10 @@ export async function getCard(id: string): Promise<{ card: MarketCard; offers: L
 
 export async function getCardTrocaHistory(id: string): Promise<IndexPoint[]> {
   return delay(cardTrocaHistory[id] ?? [], 120);
+}
+
+export async function getZones(): Promise<{ zones: MarketZone[]; user: typeof userLocation }> {
+  return delay({ zones, user: userLocation }, 120);
 }
 
 export async function getSeller(id: string): Promise<{ seller: MarketSeller; items: ListingWithCard[] } | null> {

@@ -1,4 +1,4 @@
-import type { CollectionEntry, MarketCard, MarketListing, MarketSeller } from "./types";
+import type { CollectionEntry, MarketCard, MarketListing, MarketSeller, MarketZone } from "./types";
 
 export const cards: MarketCard[] = [
   { id: "c01", name: "Charizard ex", setName: "Obsidian Flames", number: "125/197", rarity: "Ultra Rara", type: "fire", hp: 330, marketPrice: 189.9, trend: 6.2 },
@@ -52,6 +52,19 @@ export const listings: MarketListing[] = cards.flatMap((card, i) =>
     };
   }),
 );
+
+export const userLocation = { lat: -23.5614, lng: -46.6559, city: "São Paulo", state: "SP" };
+
+export const zones: MarketZone[] = [
+  { id: "sp", city: "São Paulo", state: "SP", lat: -23.5505, lng: -46.6333, memberCount: 18, sellerIds: ["s2"] },
+  { id: "osasco", city: "Osasco", state: "SP", lat: -23.5324, lng: -46.7917, memberCount: 6, sellerIds: ["s3"] },
+  { id: "santo-andre", city: "Santo André", state: "SP", lat: -23.6639, lng: -46.5383, memberCount: 5, sellerIds: ["s5"] },
+  { id: "guarulhos", city: "Guarulhos", state: "SP", lat: -23.4543, lng: -46.5333, memberCount: 4, sellerIds: [] },
+  { id: "sao-bernardo", city: "São Bernardo do Campo", state: "SP", lat: -23.6914, lng: -46.5646, memberCount: 3, sellerIds: [] },
+  { id: "campinas", city: "Campinas", state: "SP", lat: -22.9099, lng: -47.0626, memberCount: 9, sellerIds: ["s1"] },
+  { id: "rio", city: "Rio de Janeiro", state: "RJ", lat: -22.9068, lng: -43.1729, memberCount: 12, sellerIds: ["s6"] },
+  { id: "poa", city: "Porto Alegre", state: "RS", lat: -30.0346, lng: -51.2177, memberCount: 7, sellerIds: ["s4"] },
+];
 
 export const demoUser = { id: "u1", name: "Lucas", email: "demo@cardtroca.com", city: "São Paulo" };
 

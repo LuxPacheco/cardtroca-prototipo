@@ -29,6 +29,16 @@ export interface IndexPoint {
   sampleCount: number;
 }
 
+export interface MarketZone {
+  id: string;
+  city: string;
+  state: string;
+  lat: number;
+  lng: number;
+  memberCount: number;
+  sellerIds: string[];
+}
+
 export type Condition = "M" | "NM" | "SP" | "MP" | "HP" | "D";
 
 export interface MarketListing {
