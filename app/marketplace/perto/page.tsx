@@ -97,7 +97,7 @@ export default function NearbyPage() {
               <ul className="mt-3 divide-y divide-ds-border text-sm">
                 {g.items.slice(0, 4).map((l) => (
                   <li key={l.id}>
-                    <Link href={`/marketplace/carta/${l.cardId}`} className="flex items-center justify-between gap-3 py-2 hover:text-primary">
+                    <Link href={`/marketplace/carta/${l.cardId}?anuncio=${l.id}`} className="flex items-center justify-between gap-3 py-2 hover:text-primary">
                       <span className="min-w-0 truncate"><b>{l.card.name}</b> <span className="text-xs text-ds-text-secondary">· {l.condition} · {l.language}</span>{l.acceptsTrade && <Repeat className="ml-1.5 inline h-3 w-3 text-accent" aria-label="Aceita troca" />}</span>
                       <b className="shrink-0 text-primary">{brl(l.price)}</b>
                     </Link>

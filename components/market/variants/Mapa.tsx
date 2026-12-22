@@ -38,7 +38,7 @@ export function Mapa() {
       <ul className="max-h-[26rem] space-y-2 overflow-y-auto">
         {rows.map((l) => (
           <li key={l.id}>
-            <Link href={`/marketplace/carta/${l.cardId}`} onMouseEnter={() => setSel(l.sellerId)} className={`flex items-center justify-between rounded-xl border bg-ds-surface p-3 text-sm transition-colors ${sel === l.sellerId ? "border-accent" : "border-ds-border"}`}>
+            <Link href={`/marketplace/carta/${l.cardId}?anuncio=${l.id}`} onMouseEnter={() => setSel(l.sellerId)} className={`flex items-center justify-between rounded-xl border bg-ds-surface p-3 text-sm transition-colors ${sel === l.sellerId ? "border-accent" : "border-ds-border"}`}>
               <span><b>{l.card.name}</b><br /><span className="text-xs text-ds-text-secondary">{l.seller.name} · {km(l.distanceKm)}</span></span>
               <b className="text-primary">{brl(l.price)}</b>
             </Link>

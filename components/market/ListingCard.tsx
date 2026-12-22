@@ -18,7 +18,7 @@ export function ListingCard({ listing, note, index = 0 }: { listing: ListingWith
       transition={{ duration: 0.45, delay: Math.min(index, 6) * 0.06, ease: [0.16, 1, 0.3, 1] }}
       className="group min-w-0"
     >
-      <Link href={`/marketplace/carta/${listing.cardId}`} className="block rounded-2xl border border-ds-border bg-ds-surface p-3 shadow-elevation-1 transition-all duration-300 hover:border-primary/40 hover:shadow-elevation-3">
+      <Link href={`/marketplace/carta/${listing.cardId}?anuncio=${listing.id}`} className="block rounded-2xl border border-ds-border bg-ds-surface p-3 shadow-elevation-1 transition-all duration-300 hover:border-primary/40 hover:shadow-elevation-3">
         <CardArt card={listing.card} />
         <h3 className="mt-3 truncate text-sm font-semibold">{listing.card.name}</h3>
         <p className="truncate text-xs text-ds-text-secondary">{listing.card.setName} · {listing.condition} · {listing.language}</p>

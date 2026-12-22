@@ -9,7 +9,7 @@ import { CardArt } from "@/components/market/CardArt";
 import { useMarket } from "@/components/market/MarketProvider";
 import { PriceChart, priceSeries } from "@/components/market/PriceChart";
 import { getCard } from "@/lib/market/api";
-import { brl, km } from "@/lib/market/format";
+import { brl, km, profileHref } from "@/lib/market/format";
 import type { ListingWithCard, MarketCard } from "@/lib/market/types";
 
 export default function CardPage() {
@@ -18,6 +18,11 @@ export default function CardPage() {
   const [data, setData] = useState<{ card: MarketCard; offers: ListingWithCard[] } | null | undefined>(undefined);
   const [sort, setSort] = useState<"price" | "near">("price");
   const [wish, setWish] = useState(false);
+  const [originId, setOriginId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setOriginId(new URLSearchParams(window.location.search).get("anuncio"));
+  }, [id]);
 
   useEffect(() => {
     getCard(id).then(setData);
@@ -27,7 +32,9 @@ export default function CardPage() {
   if (data === null) return <div className="py-32 text-center"><p className="font-semibold">Carta não encontrada</p><Link href="/marketplace" className="text-sm text-primary">Voltar ao início</Link></div>;
 
   const { card, offers } = data;
-  const list = [...offers].sort((a, b) => (sort === "price" ? a.price - b.price : a.distanceKm - b.distanceKm));
+  const origin = offers.find((o) => o.id === originId) ?? null;
+  const others = origin ? offers.filter((o) => o.id !== origin.id) : offers;
+  const list = [...others].sort((a, b) => (sort === "price" ? a.price - b.price : a.distanceKm - b.distanceKm));
   const low = Math.min(...offers.map((o) => o.price));
 
   return (
@@ -50,10 +57,31 @@ export default function CardPage() {
             </button>
           </div>
           <div className="mt-6 rounded-3xl border border-ds-border bg-ds-surface p-5">
+            {origin && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-ds-border pb-5">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ds-text-tertiary">Anúncio de {origin.seller.name}</p>
+                  <p className="text-5xl font-extrabold text-primary">{brl(origin.price)}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ds-text-secondary">
+                    <span className="rounded-md bg-ds-bg-tertiary px-2 py-1 font-semibold text-ds-text-primary">{origin.condition}</span>
+                    <span className="rounded-md bg-ds-bg-tertiary px-2 py-1 font-semibold text-ds-text-primary">{origin.language}</span>
+                    <Link href={profileHref(origin.sellerId)} className="inline-flex items-center gap-1 font-semibold hover:text-primary">
+                      {origin.seller.name}
+                      {origin.seller.verified && <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-label="Verificado" />}
+                    </Link>
+                    <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-accent text-accent" />{origin.seller.rating} ({origin.seller.reviews})</span>
+                    <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{origin.seller.city}/{origin.seller.state} · {km(origin.distanceKm)}</span>
+                  </p>
+                </div>
+                <button type="button" onClick={() => add(origin.id)} className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-base font-semibold text-white shadow-primary-glow transition-all hover:bg-primary-600 active:scale-95">
+                  <ShoppingCart className="h-5 w-5" /> Comprar
+                </button>
+              </div>
+            )}
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-ds-text-tertiary">Preço de mercado</p>
-                <p className="text-5xl font-extrabold text-primary">{brl(card.marketPrice)}</p>
+                <p className={`${origin ? "text-3xl" : "text-5xl"} font-extrabold ${origin ? "text-ds-text-primary" : "text-primary"}`}>{brl(card.marketPrice)}</p>
                 <p className={`mt-1 inline-flex items-center gap-1 text-sm font-semibold ${card.trend >= 0 ? "text-primary" : "text-red-500"}`}>
                   {card.trend >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
                   {card.trend >= 0 ? "+" : ""}{card.trend}% em 30 dias
@@ -61,19 +89,21 @@ export default function CardPage() {
               </div>
               <dl className="flex gap-6 text-sm">
                 <div><dt className="text-xs text-ds-text-secondary">Menor preço</dt><dd className="text-lg font-bold">{brl(low)}</dd></div>
-                <div><dt className="text-xs text-ds-text-secondary">Ofertas</dt><dd className="text-lg font-bold">{offers.length}</dd></div>
+                <div><dt className="text-xs text-ds-text-secondary">Anúncios</dt><dd className="text-lg font-bold">{offers.length}</dd></div>
               </dl>
             </div>
             <div className="mt-4"><PriceChart points={priceSeries(card.marketPrice, card.trend)} /></div>
           </div>
-          <div className="mb-3 mt-10 flex items-center justify-between">
-            <h2 className="text-lg font-bold">Ofertas de vendedores</h2>
+          {origin && <div className="mt-10 border-t-2 border-dashed border-ds-border" />}
+          <div className={`mb-3 flex items-center justify-between ${origin ? "mt-8" : "mt-10"}`}>
+            <h2 className="text-lg font-bold">{origin ? `Outros vendedores anunciando essa carta · ${others.length}` : "Ofertas de vendedores"}</h2>
             <div className="flex rounded-full border border-ds-border p-1 text-xs font-semibold">
               {([["price", "Preço"], ["near", "Distância"]] as const).map(([v, l]) => (
                 <button key={v} type="button" onClick={() => setSort(v)} className={`rounded-full px-3 py-1.5 transition-colors ${sort === v ? "bg-primary text-white" : ""}`}>{l}</button>
               ))}
             </div>
           </div>
+          {origin && others.length === 0 && <p className="rounded-2xl border border-dashed border-ds-border p-6 text-center text-sm text-ds-text-secondary">Nenhum outro vendedor anuncia essa carta agora.</p>}
           <ul className="space-y-3">
             {list.map((o, i) => (
               <motion.li key={o.id} layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }} className="flex flex-wrap items-center gap-4 rounded-2xl border border-ds-border bg-ds-surface p-4 transition-shadow hover:shadow-elevation-2">

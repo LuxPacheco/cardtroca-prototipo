@@ -60,7 +60,7 @@ export default function CartPage() {
                       <motion.li key={line.listingId} layout exit={{ opacity: 0, x: -40, height: 0 }} className="flex items-center gap-4 p-3">
                         <div className="w-14 shrink-0"><CardArt card={l.card} tilt={false} /></div>
                         <div className="min-w-0 flex-1">
-                          <Link href={`/marketplace/carta/${l.cardId}`} className="block truncate font-semibold hover:text-primary">{l.card.name}</Link>
+                          <Link href={`/marketplace/carta/${l.cardId}?anuncio=${l.id}`} className="block truncate font-semibold hover:text-primary">{l.card.name}</Link>
                           <p className="truncate text-xs text-ds-text-secondary">{l.condition} · {l.language}</p>
                           <div className="mt-2 inline-flex items-center rounded-full border border-ds-border">
                             <button type="button" aria-label="Diminuir" onClick={() => setQty(line.listingId, line.quantity - 1)} className="p-1.5"><Minus className="h-3.5 w-3.5" /></button>
