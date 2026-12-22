@@ -123,26 +123,30 @@ export default function CardPage() {
           {origin && others.length === 0 && <p className="rounded-2xl border border-dashed border-ds-border p-6 text-center text-sm text-ds-text-secondary">Nenhum outro vendedor anuncia essa carta agora.</p>}
           <ul className="space-y-3">
             {list.map((o, i) => (
-              <motion.li key={o.id} layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }} className="flex flex-wrap items-center gap-4 rounded-2xl border border-ds-border bg-ds-surface p-4 transition-shadow hover:shadow-elevation-2">
-                <div className="min-w-0 flex-1 basis-48">
-                  <p className="flex items-center gap-1.5 font-semibold">
-                    {o.seller.name}
-                    {o.seller.verified && <ShieldCheck className="h-4 w-4 text-primary" aria-label="Verificado" />}
-                  </p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-ds-text-secondary">
-                    <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-accent text-accent" />{o.seller.rating} ({o.seller.reviews})</span>
-                    <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{o.seller.city}/{o.seller.state} · {km(o.distanceKm)}</span>
-                  </p>
+              <motion.li key={o.id} layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }} className="rounded-2xl border border-ds-border bg-ds-surface p-4 transition-shadow hover:shadow-elevation-2">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 font-semibold">
+                      <Link href={profileHref(o.sellerId)} className="truncate hover:text-primary">{o.seller.name}</Link>
+                      {o.seller.verified && <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-label="Verificado" />}
+                    </p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-ds-text-secondary">
+                      <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-accent text-accent" />{o.seller.rating} ({o.seller.reviews})</span>
+                      <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{o.seller.city}/{o.seller.state} · {km(o.distanceKm)}</span>
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-right text-xl font-bold text-primary">{brl(o.price)}</p>
                 </div>
-                <div className="flex gap-2 text-xs font-semibold">
-                  <span className="rounded-md bg-ds-bg-tertiary px-2 py-1">{o.condition}</span>
-                  <span className="rounded-md bg-ds-bg-tertiary px-2 py-1">{o.language}</span>
-                  {o.acceptsTrade && <span className="inline-flex items-center gap-1 rounded-md bg-accent/15 px-2 py-1 text-accent"><Repeat className="h-3 w-3" />troca</span>}
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                    <span className="rounded-md bg-ds-bg-tertiary px-2 py-1">{o.condition}</span>
+                    <span className="rounded-md bg-ds-bg-tertiary px-2 py-1">{o.language}</span>
+                    {o.acceptsTrade && <span className="inline-flex items-center gap-1 rounded-md bg-accent/15 px-2 py-1 text-accent"><Repeat className="h-3 w-3" />troca</span>}
+                  </div>
+                  <button type="button" onClick={() => add(o.id)} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-600 active:scale-95">
+                    <ShoppingCart className="h-4 w-4" /> Comprar
+                  </button>
                 </div>
-                <p className="w-24 text-right text-lg font-bold text-primary">{brl(o.price)}</p>
-                <button type="button" onClick={() => add(o.id)} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-600 active:scale-95">
-                  <ShoppingCart className="h-4 w-4" /> Comprar
-                </button>
               </motion.li>
             ))}
           </ul>
